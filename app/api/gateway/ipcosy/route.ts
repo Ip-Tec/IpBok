@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '../../../../lib/prisma';
 import { buildGatewayMetadata, isAllowedCallbackUrl } from '../../../../lib/gateway';
+import { coversAmount } from '../../../../lib/subscription-payments';
 import { v4 as uuidv4 } from 'uuid';
 
 const IPCOSY_KEY_HEADER = 'x-ipbok-gateway-key';
@@ -171,6 +172,11 @@ export async function GET(req: NextRequest) {
       return badRequest('invalid reference prefix');
     }
 
+    const record = await prisma.gatewayTransaction.findUnique({ where: { reference } });
+    if (!record) {
+      return NextResponse.json({ error: 'Transaction not found' }, { status: 404 });
+    }
+
     const { ok, status, data } = await callPaystackVerify(reference);
     
     // If request to Paystack completely failed
@@ -186,7 +192,9 @@ export async function GET(req: NextRequest) {
     }
 
     // Check transaction status
-    const isSuccess = tx.status === 'success';
+    const isPaid = tx.status === 'success';
+    // The checkout amount is set in the payer's browser, so compare it with the order
+    const isSuccess = isPaid && coversAmount(tx, record.amount);
 
     // Update Local Record based on Paystack status
     try {
@@ -197,7 +205,7 @@ export async function GET(req: NextRequest) {
         if (isSuccess) {
             updateData.status = 'SUCCESS';
             updateData.paidAt = tx.paid_at ? new Date(tx.paid_at) : new Date();
-        } else if (tx.status === 'failed') {
+        } else if (isPaid || tx.status === 'failed') {
             updateData.status = 'FAILED';
         }
         // If 'abandoned' etc, we might leave it or set to FAILED/PENDING depending on business logic, 
@@ -213,13 +221,9 @@ export async function GET(req: NextRequest) {
     }
 
     if (!isSuccess) {
-         return NextResponse.json({ paid: false, status: tx.status }, { status: 200 });
+         return NextResponse.json({ paid: false, status: isPaid ? 'amount_mismatch' : tx.status }, { status: 200 });
     }
 
-    // Security Check: Verify amount and product matches expectations
-    // Note: The caller (IpCosy) should also verify the amount, but we do a sanity check if possible or pass it back.
-    // Ideally we stored amount in DB and we can check it.
-    
     // trusted response
     return NextResponse.json({ 
         paid: true, 

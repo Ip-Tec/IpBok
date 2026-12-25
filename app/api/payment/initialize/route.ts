@@ -3,6 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import {
+  SUBSCRIPTION_PRODUCT,
+  isValidMonths,
+  priceInKobo,
+} from "@/lib/subscription-payments";
+import { v4 as uuidv4 } from "uuid";
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -17,6 +23,13 @@ export async function POST(req: NextRequest) {
     if (!planId) {
       return NextResponse.json(
         { error: "Plan ID is required" },
+        { status: 400 },
+      );
+    }
+
+    if (!isValidMonths(months)) {
+      return NextResponse.json(
+        { error: "Months must be a whole number from 1 to 12" },
         { status: 400 },
       );
     }
@@ -51,7 +64,27 @@ export async function POST(req: NextRequest) {
       throw new Error("NEXTAUTH_URL is not configured");
     }
 
-    const amount = plan.monthlyPrice * months * 100; // Total amount in kobo
+    const amount = priceInKobo(plan.monthlyPrice, months);
+    if (amount <= 0) {
+      return NextResponse.json(
+        { error: "This plan does not need a payment" },
+        { status: 400 },
+      );
+    }
+
+    // What was ordered, so the payment can be checked against it later
+    const reference = `IPBOK_SUB_${uuidv4()}`;
+    await prisma.gatewayTransaction.create({
+      data: {
+        reference,
+        amount,
+        product: SUBSCRIPTION_PRODUCT,
+        source: "ip-bok",
+        purpose: "subscription",
+        status: "PENDING",
+        paystackResponse: { businessId: business.id, planId: plan.id, months },
+      },
+    });
 
     const response = await fetch(
       "https://api.paystack.co/transaction/initialize",
@@ -64,6 +97,8 @@ export async function POST(req: NextRequest) {
         body: JSON.stringify({
           email: session.user.email,
           amount: amount,
+          currency: "NGN",
+          reference,
           callback_url: `${nextAuthUrl}/api/payment/callback`,
           metadata: {
             businessId: business.id,

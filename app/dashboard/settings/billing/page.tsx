@@ -42,6 +42,16 @@ export default function BillingPage() {
 
   useEffect(() => {
     fetchStatus();
+
+    // Result of a payment, set when Paystack sends the payer back here
+    const result = new URLSearchParams(window.location.search);
+    if (result.get("status") === "success") {
+      toast.success("Payment received. Your subscription is active.");
+    } else if (result.has("status")) {
+      toast.error(
+        `Payment not applied: ${result.get("message") || "please contact support"}`,
+      );
+    }
   }, []);
 
   const handleUpgrade = async () => {
@@ -85,8 +95,10 @@ export default function BillingPage() {
 
     try {
       setVerifying(true);
-      const res = await fetch(`/api/payment/callback?reference=${reference}`);
-      if (res.ok) {
+      const res = await fetch(`/api/payment/callback?reference=${encodeURIComponent(reference.trim())}`);
+      // The callback always redirects here, so the result is in the address
+      const status = new URL(res.url).searchParams.get("status");
+      if (res.ok && status === "success") {
         toast.success("Payment verified successfully!");
         fetchStatus();
       } else {
