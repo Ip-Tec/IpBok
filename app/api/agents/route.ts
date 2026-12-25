@@ -1,11 +1,19 @@
 ﻿export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { canManageRole, requireTeamAdmin } from "@/lib/business-access";
 import bcrypt from "bcryptjs";
-import { Role } from "@/src/generated";
+import { Role } from "@prisma/client";
 
 // Create a new agent
 export async function POST(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) {
+    return NextResponse.json({ message: "Not authenticated" }, { status: 401 });
+  }
+
   try {
     const body = await req.json();
     const {
@@ -28,6 +36,15 @@ export async function POST(req: NextRequest) {
     // Validate role
     if (!Object.values(Role).includes(role)) {
       return NextResponse.json({ message: "Invalid role" }, { status: 400 });
+    }
+
+    const access = await requireTeamAdmin(session, businessId);
+    if (access.error) return access.error;
+    if (!canManageRole(access.role, role)) {
+      return NextResponse.json(
+        { message: "You cannot assign this role" },
+        { status: 403 },
+      );
     }
 
     const existingUser = await prisma.user.findUnique({
@@ -53,6 +70,7 @@ export async function POST(req: NextRequest) {
           role: role, // Use selected role
           emailVerified: new Date(),
         },
+        select: { id: true, name: true, email: true, role: true },
       });
 
       // 2. Create Membership
@@ -107,16 +125,16 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const businessId = searchParams.get("businessId");
-
-  if (!businessId) {
-    return NextResponse.json(
-      { message: "Business ID is required" },
-      { status: 400 },
-    );
-  }
+  const session = await getServerSession(authOptions);
 
   try {
+    const access = await requireTeamAdmin(
+      session,
+      searchParams.get("businessId") ?? undefined,
+    );
+    if (access.error) return access.error;
+    const { businessId } = access;
+
     const memberships = await prisma.membership.findMany({
       where: {
         businessId: businessId,

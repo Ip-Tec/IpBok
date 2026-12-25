@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { User } from "@/src/generated";
+import { User } from "@prisma/client";
 
 // Helper function to update user data
 const updateUser = async ({

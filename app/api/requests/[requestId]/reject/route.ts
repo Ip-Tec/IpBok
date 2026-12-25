@@ -5,7 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Permission, hasPermission } from "@/lib/permissions";
 import { User } from "@/lib/types";
-import { RequestStatus } from "@/src/generated";
+import { RequestStatus } from "@prisma/client";
 import { createNotification } from "@/lib/notifications";
 
 export async function PATCH(
@@ -25,7 +25,8 @@ export async function PATCH(
       where: { id: requestId },
     });
 
-    if (!request) {
+    // Same answer as a missing request, so ids of other businesses stay hidden
+    if (!request || request.businessId !== user.businessId) {
       return NextResponse.json(
         { message: "Request not found" },
         { status: 404 },

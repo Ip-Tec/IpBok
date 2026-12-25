@@ -3,13 +3,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { BusinessType } from "@/src/generated";
+import { BusinessType, Role } from "@prisma/client";
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
 
   if (!session?.user?.id || !session.user.businessId) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+  if (session.user.role !== Role.OWNER) {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 
   try {

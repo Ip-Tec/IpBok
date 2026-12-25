@@ -2,10 +2,15 @@ export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { Role } from "@/src/generated";
+import { Role } from "@prisma/client";
 import { v4 as uuidv4 } from "uuid";
 import { sendVerificationEmail } from "@/lib/email";
 import { logAction } from "@/lib/audit";
+
+// Anyone can call this route, so the role in the body is only a request.
+const PUBLIC_SIGNUP_ROLES: string[] = [Role.OWNER, Role.AGENT];
+// Matches the roles /api/retail/staff can invite.
+const INVITABLE_ROLES: string[] = [Role.MANAGER, Role.CASHIER];
 
 export async function POST(request: NextRequest) {
   try {
@@ -23,12 +28,24 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "Invalid or expired invitation token" }, { status: 400 });
       }
 
-      if (vToken.identifier.startsWith("INVITE:")) {
-        const [, inviteEmail, inviteRole, inviteBusinessId] = vToken.identifier.split(":");
-        email = inviteEmail;
-        role = inviteRole;
-        businessId = inviteBusinessId;
+      const [kind, inviteEmail, inviteRole, inviteBusinessId, ...rest] =
+        vToken.identifier.split(":");
+      if (
+        kind !== "INVITE" ||
+        !INVITABLE_ROLES.includes(inviteRole) ||
+        !inviteBusinessId ||
+        rest.length > 0
+      ) {
+        return NextResponse.json({ error: "Invalid or expired invitation token" }, { status: 400 });
       }
+      email = inviteEmail;
+      role = inviteRole;
+      businessId = inviteBusinessId;
+    } else if (role && !PUBLIC_SIGNUP_ROLES.includes(role)) {
+      return NextResponse.json(
+        { error: "This role needs an invitation" },
+        { status: 403 },
+      );
     }
 
     if (!name || !email || !password) {
@@ -67,6 +84,7 @@ export async function POST(request: NextRequest) {
 
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
+    role = role || "AGENT";
     const emailVerifiedDate = inviteToken ? new Date() : null;
 
     if (!inviteToken) {

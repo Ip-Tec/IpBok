@@ -85,6 +85,10 @@ cp .env.example .env
 
 Set your database URL and other environment variables.
 
+`IPCOSY_CALLBACK_ORIGINS` is optional: a comma-separated list of the origins the
+IpCosy payment gateway may send payers back to. It defaults to
+`https://ipcosy.vercel.app`, so set it if IpCosy runs anywhere else.
+
 ---
 
 ### 🧠 4. Migrate database
@@ -102,6 +106,15 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) to view in the browser.
+
+### ✅ 6. Run the checks
+
+```bash
+npm test
+npm run typecheck
+```
+
+The tests use mocks and never connect to a database.
 
 ---
 

@@ -19,7 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { PaymentMethod } from "@/src/generated";
+import { PaymentMethod } from "@prisma/client";
 
 interface RecordTransactionDialogProps {
   open: boolean;

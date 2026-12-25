@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { Permission, hasPermission } from "@/lib/permissions";
 import { format } from "date-fns";
 
 export async function GET(req: NextRequest) {
@@ -11,6 +12,9 @@ export async function GET(req: NextRequest) {
 
   if (!session?.user?.id || !session.user.businessId) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+  if (!hasPermission(session.user, Permission.VIEW_FINANCIALS)) {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 
   const businessId = session.user.businessId;

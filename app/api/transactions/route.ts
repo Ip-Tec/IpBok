@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { Role } from "@/src/generated";
+import { Role } from "@prisma/client";
 import { logAction } from "@/lib/audit";
 
 export async function GET(req: NextRequest) {
@@ -205,10 +205,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Ensure the transaction is for the user's own business or for an agent within an owner's business
-    if (
-      session.user.role === Role.AGENT &&
-      session.user.businessId !== businessId
-    ) {
+    if (session.user.businessId !== businessId) {
       return NextResponse.json(
         { message: "Cannot add transaction for another business" },
         { status: 403 },
@@ -361,12 +358,11 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const isOwner =
-      session.user.role === Role.OWNER &&
-      session.user.businessId === transaction.businessId;
+    const inBusiness = session.user.businessId === transaction.businessId;
+    const isOwner = session.user.role === Role.OWNER;
     const isRecorder = transaction.recordedById === session.user.id;
 
-    if (!isRecorder && !isOwner) {
+    if (!inBusiness || (!isRecorder && !isOwner)) {
       return NextResponse.json(
         { message: "You are not authorized to edit this transaction" },
         { status: 403 },
@@ -427,12 +423,11 @@ export async function DELETE(req: NextRequest) {
       );
     }
 
-    const isOwner =
-      session.user.role === Role.OWNER &&
-      session.user.businessId === transaction.businessId;
+    const inBusiness = session.user.businessId === transaction.businessId;
+    const isOwner = session.user.role === Role.OWNER;
     const isRecorder = transaction.recordedById === session.user.id;
 
-    if (!isRecorder && !isOwner) {
+    if (!inBusiness || (!isRecorder && !isOwner)) {
       return NextResponse.json(
         { message: "You are not authorized to delete this transaction" },
         { status: 403 },

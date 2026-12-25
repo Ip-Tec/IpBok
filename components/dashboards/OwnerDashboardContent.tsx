@@ -31,7 +31,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import KpiCard from "./KpiCard";
-import { Notification } from "@/src/generated/client";
+import { Notification } from "@prisma/client";
 import { GiveCashDialog } from "./agents/GiveCashDialog";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { NotificationBell } from "@/components/NotificationBell";

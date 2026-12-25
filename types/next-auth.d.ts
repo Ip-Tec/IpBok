@@ -18,8 +18,8 @@ declare module "next-auth" {
 
 declare module "next-auth/jwt" {
   interface JWT {
-    role: string;
-    businessId: string;
+    role?: string;
+    businessId?: string;
     transactionsPerPage: number;
     businessType?: BusinessType | null;
   }

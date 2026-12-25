@@ -12,6 +12,9 @@ export async function PATCH(
   if (!session?.user?.id || !session.user.businessId) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
+  if (!["OWNER", "MANAGER"].includes(session.user.role)) {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+  }
 
   try {
     const body = await req.json();
@@ -26,6 +29,15 @@ export async function PATCH(
       stockQuantity,
       categoryId,
     } = body;
+
+    if (
+      categoryId &&
+      !(await prisma.retailCategory.findFirst({
+        where: { id: categoryId, businessId: session.user.businessId },
+      }))
+    ) {
+      return NextResponse.json({ message: "Category not found" }, { status: 400 });
+    }
 
     const product = await prisma.retailProduct.update({
       where: { 
@@ -60,6 +72,9 @@ export async function DELETE(
   const session = await getServerSession(authOptions);
   if (!session?.user?.id || !session.user.businessId) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+  if (!["OWNER", "MANAGER"].includes(session.user.role)) {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 
   try {

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { Permission, hasPermission } from "@/lib/permissions";
 import { TransactionStatus } from "@prisma/client";
 
 export async function POST(req: NextRequest) {
@@ -10,6 +11,9 @@ export async function POST(req: NextRequest) {
 
   if (!session?.user?.id || !session.user.businessId) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+  if (!hasPermission(session.user, Permission.RECORD_TRANSACTION)) {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 
   try {

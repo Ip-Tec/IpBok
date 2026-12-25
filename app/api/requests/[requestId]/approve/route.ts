@@ -10,7 +10,7 @@ import {
   RequestType,
   TransactionStatus,
   PaymentMethod,
-} from "@/src/generated";
+} from "@prisma/client";
 import { createNotification } from "@/lib/notifications";
 
 export async function PATCH(
@@ -31,7 +31,8 @@ export async function PATCH(
       include: { requester: true },
     });
 
-    if (!request) {
+    // Same answer as a missing request, so ids of other businesses stay hidden
+    if (!request || request.businessId !== user.businessId) {
       return NextResponse.json(
         { message: "Request not found" },
         { status: 404 },

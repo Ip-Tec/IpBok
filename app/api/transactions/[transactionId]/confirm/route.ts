@@ -3,8 +3,8 @@ import { NextResponse, NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Role } from "@/src/generated";
-import { TransactionStatus } from "@/src/generated/client";
+import { Role } from "@prisma/client";
+import { TransactionStatus } from "@prisma/client";
 
 export async function POST(
   req: NextRequest,

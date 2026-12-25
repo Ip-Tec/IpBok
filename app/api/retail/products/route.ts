@@ -56,6 +56,15 @@ export async function POST(req: NextRequest) {
       categoryId,
     } = body;
 
+    if (
+      categoryId &&
+      !(await prisma.retailCategory.findFirst({
+        where: { id: categoryId, businessId: session.user.businessId },
+      }))
+    ) {
+      return NextResponse.json({ message: "Category not found" }, { status: 400 });
+    }
+
     const product = await prisma.retailProduct.create({
       data: {
         name,
