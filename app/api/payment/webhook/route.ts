@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { addDays } from "date-fns";
+import { logAction } from "@/lib/audit";
+import { applySubscriptionPayment } from "@/lib/subscription-payments";
 import crypto from "crypto";
 
 export async function POST(req: NextRequest) {
@@ -23,53 +23,21 @@ export async function POST(req: NextRequest) {
     const event = JSON.parse(body);
 
     if (event.event === "charge.success") {
-      const metadata = event.data.metadata || {};
-      const { businessId, planId, months, businessType } = metadata;
+      const { reference, amount, currency } = event.data;
+      const result = await applySubscriptionPayment(event.data, {
+        allowUnrecorded: true,
+      });
 
-      // Validate required fields
-      if (!businessId || !planId) {
-        console.error("Missing required metadata in webhook", { metadata });
-        return new NextResponse("Invalid metadata", { status: 400 });
+      // Answered with 200 below: sending it again would not change the result
+      if (result.outcome === "rejected") {
+        console.error("Payment not applied", { reference, reason: result.reason });
+        await logAction("SUBSCRIPTION_PAYMENT_REJECTED", undefined, {
+          reference,
+          amount,
+          currency,
+          reason: result.reason,
+        });
       }
-
-      // Update business status
-      const business = await prisma.business.findUnique({
-        where: { id: businessId },
-        select: { subscriptionEndsAt: true },
-      });
-
-      if (!business) {
-        console.error("Business not found for webhook", { businessId });
-        return new NextResponse("Business not found", { status: 404 });
-      }
-
-      const now = new Date();
-      // Default to 1 month (30 days) if months missing
-      const durationDays = (months || 1) * 30;
-
-      // Calculate new end date: extend existing if valid, otherwise start from now
-      const currentExpiry = business?.subscriptionEndsAt
-        ? new Date(business.subscriptionEndsAt)
-        : now;
-      const baseDate = currentExpiry > now ? currentExpiry : now;
-      const subscriptionEndsAt = addDays(baseDate, durationDays);
-
-      await prisma.business.update({
-        where: { id: businessId },
-        data: {
-          subscriptionStatus: "ACTIVE",
-          planId: planId,
-          // Sync business type if provided in metadata (from plan)
-          ...(businessType && { type: businessType }),
-          subscriptionEndsAt: subscriptionEndsAt,
-        },
-      });
-
-      console.log("Webhook processed successfully", {
-        businessId,
-        planId,
-        subscriptionEndsAt,
-      });
     }
 
     return new NextResponse("Webhook received", { status: 200 });

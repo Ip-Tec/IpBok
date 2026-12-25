@@ -39,6 +39,8 @@ export const db: any = new Proxy(
             ? work(db)
             : Promise.all(work as Promise<unknown>[]);
       }
+      // Raw SQL is only used to lock a row, which needs no stand-in here
+      if (key === "$queryRaw") return async () => [];
       return model(key);
     },
   },

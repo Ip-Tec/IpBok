@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { addDays } from "date-fns";
+import { applySubscriptionPayment, parseOrder } from "@/lib/subscription-payments";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -24,9 +24,17 @@ export async function GET(req: NextRequest) {
       throw new Error("PAYSTACK_SECRET_KEY is not configured");
     }
 
+    const record = await prisma.gatewayTransaction.findUnique({
+      where: { reference },
+    });
+    const order = parseOrder(record?.paystackResponse);
+    if (order && order.businessId !== session.user.businessId) {
+      return new NextResponse("Unauthorized business update", { status: 403 });
+    }
+
     // Verify transaction with Paystack
     const response = await fetch(
-      `https://api.paystack.co/transaction/verify/${reference}`,
+      `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
       {
         method: "GET",
         headers: {
@@ -46,52 +54,10 @@ export async function GET(req: NextRequest) {
     }
 
     if (data.data.status === "success") {
-      const metadata = data.data.metadata || {};
-      const { businessId, planId, months, businessType } = metadata;
-
-      // Ensure we are updating the correct business
-      if (!businessId || businessId !== session.user.businessId) {
-        console.error("Business ID mismatch or missing", {
-          sessionBusinessId: session.user.businessId,
-          metadataBusinessId: businessId,
-        });
-        return new NextResponse("Unauthorized business update", {
-          status: 403,
-        });
+      const result = await applySubscriptionPayment(data.data);
+      if (result.outcome === "rejected") {
+        throw new Error(result.reason);
       }
-
-      // Validate required metadata
-      if (!planId) {
-        throw new Error("Plan ID not found in transaction metadata");
-      }
-
-      // Fetch current business state to determine extension base date
-      const business = await prisma.business.findUnique({
-        where: { id: businessId },
-        select: { subscriptionEndsAt: true },
-      });
-
-      // Update business status
-      const now = new Date();
-      const durationDays = (months || 1) * 30;
-
-      // Calculate new end date: extend existing if valid, otherwise start from now
-      const currentExpiry = business?.subscriptionEndsAt
-        ? new Date(business.subscriptionEndsAt)
-        : now;
-      const baseDate = currentExpiry > now ? currentExpiry : now;
-      const subscriptionEndsAt = addDays(baseDate, durationDays);
-
-      await prisma.business.update({
-        where: { id: businessId },
-        data: {
-          subscriptionStatus: "ACTIVE",
-          planId: planId,
-          // Sync business type if provided in metadata (from plan)
-          ...(businessType && { type: businessType }),
-          subscriptionEndsAt: subscriptionEndsAt,
-        },
-      });
 
       return NextResponse.redirect(
         `${process.env.NEXTAUTH_URL}/dashboard/settings/billing?status=success`,
