@@ -177,6 +177,7 @@ describe("business type", () => {
     updateType(request("POST", "/api/business/update-type", { type: "POS" }));
 
   it("can be changed by the owner only", async () => {
+    db.business.findUnique.mockResolvedValue({ createdAt: new Date(), subscriptionStatus: "TRIAL" });
     signInAs("agent-a", "AGENT", "biz-a");
     expect((await change()).status).toBe(403);
     expect(db.business.update).not.toHaveBeenCalled();

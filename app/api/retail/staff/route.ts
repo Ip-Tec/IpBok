@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Role } from "@prisma/client";
+import { appUrl } from "@/lib/app-url";
 import { v4 as uuidv4 } from "uuid";
 import { sendStaffInvitationEmail, sendStaffUpgradeEmail } from "@/lib/email";
 
@@ -173,10 +174,7 @@ export async function POST(req: NextRequest) {
       });
 
       try {
-        const protocol = req.nextUrl.protocol;
-        const host = req.headers.get("host");
-        const baseUrl = `${protocol}//${host}`;
-        await sendStaffInvitationEmail(email, token, business.name, role, baseUrl);
+        await sendStaffInvitationEmail(email, token, business.name, role, appUrl());
       } catch (e) {
         console.error("Failed to send invitation email", e);
         return NextResponse.json({ message: "Staff noted, but failed to send email. Check configuration." }, { status: 500 });
