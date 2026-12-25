@@ -1,6 +1,6 @@
 import { PrismaClient } from '../src/generated/client';
 
-// @ts-ignore
+// @ts-expect-error -- the old generated client expects options
 const prisma = new PrismaClient({ accelerateUrl: process.env.DATABASE_URL || "" });
 
 async function resetBusinessType() {
@@ -21,7 +21,7 @@ async function resetBusinessType() {
   // but we know we updated schema. If types aren't regenerated yet, we might need 'as any'.
   await prisma.business.update({
     where: { id: business.id },
-    data: { type: null } as any
+    data: { type: null }
   });
 
   console.log("✅ Business type reset to NULL.");

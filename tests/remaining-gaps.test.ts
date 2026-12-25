@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { PATCH as editBusiness } from "@/app/api/admin/businesses/[id]/route";
 import { POST as forgotPassword } from "@/app/api/auth/forgot-password/route";
 import { POST as register } from "@/app/api/auth/register/route";
 import { POST as updateType } from "@/app/api/business/update-type/route";
@@ -10,7 +11,7 @@ import {
   sendVerificationEmail,
 } from "@/lib/email";
 import { addUser, db, signInAs, state } from "./fakes";
-import { request } from "./request";
+import { params, request } from "./request";
 
 const DAY = 24 * 60 * 60 * 1000;
 const ago = (days: number) => new Date(Date.now() - days * DAY);
@@ -154,5 +155,18 @@ describe("retail sales", () => {
 
   it("rejects more than is in stock", async () => {
     expect(await sell({ quantity: 11 })).toBe(400);
+  });
+});
+
+describe("editing a business as an administrator", () => {
+  it("keeps an empty trial date empty", async () => {
+    signInAs("admin", "SUPERADMIN");
+    db.business.update.mockResolvedValue({ id: "biz-a" });
+    const res = await editBusiness(
+      request("PATCH", "/api/admin/businesses/biz-a", { trialEndsAt: null }),
+      params({ id: "biz-a" }),
+    );
+    expect(res.status).toBe(200);
+    expect(db.business.update.mock.calls[0][0].data.trialEndsAt).toBeNull();
   });
 });

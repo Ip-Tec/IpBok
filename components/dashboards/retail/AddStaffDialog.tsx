@@ -23,6 +23,7 @@ import { UserPlus, Loader2, Check, X } from "lucide-react";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
+import { errorMessage } from "@/lib/error-message";
 
 interface AddStaffDialogProps {
   onStaffAdded: () => void;
@@ -57,8 +58,8 @@ export function AddStaffDialog({ onStaffAdded }: AddStaffDialogProps) {
       setIsOpen(false);
       setEmail("");
       setRole("CASHIER");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(errorMessage(error));
     } finally {
       setIsSubmitting(false);
     }

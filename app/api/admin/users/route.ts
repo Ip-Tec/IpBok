@@ -34,14 +34,14 @@ export async function GET(req: NextRequest) {
     });
 
     return NextResponse.json(
-      users.map((u: any) => ({
+      users.map((u) => ({
         id: u.id,
         name: u.name,
         email: u.email,
         role: u.role,
         verified: !!u.emailVerified,
         transactionCount: u._count.transactions,
-        businesses: u.memberships.map((m: any) => m.business.name),
+        businesses: u.memberships.map((m) => m.business.name),
         primaryBusinessType: u.memberships[0]?.business?.type,
       })),
     );

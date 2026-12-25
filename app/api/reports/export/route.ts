@@ -7,7 +7,7 @@ import { Role } from "@prisma/client";
 import { format } from "date-fns";
 
 // Helper to convert JSON to CSV
-function jsonToCsv(jsonData: any[]): string {
+function jsonToCsv(jsonData: Record<string, unknown>[]): string {
   if (!jsonData || jsonData.length === 0) {
     return "";
   }
@@ -17,10 +17,8 @@ function jsonToCsv(jsonData: any[]): string {
     .map((row) => {
       return keys
         .map((key) => {
-          let cell =
-            row[key] === null || row[key] === undefined ? "" : row[key];
-          cell = String(cell).replace(/"/g, '""');
-          if (String(cell).includes(",")) {
+          let cell = String(row[key] ?? "").replace(/"/g, '""');
+          if (cell.includes(",")) {
             cell = `"${cell}"`;
           }
           return cell;
@@ -81,7 +79,7 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    const agentIds = agentPerformance.map((p: any) => p.recordedById);
+    const agentIds = agentPerformance.map((p) => p.recordedById);
     const agents = await prisma.user.findMany({
       where: {
         id: {
@@ -94,8 +92,8 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    const agentPerformanceData = agentPerformance.map((p: any) => {
-      const agent = agents.find((a: any) => a.id === p.recordedById);
+    const agentPerformanceData = agentPerformance.map((p) => {
+      const agent = agents.find((a) => a.id === p.recordedById);
       return {
         "Agent Name": agent?.name || "Unknown Agent",
         Transactions: p._count.id,

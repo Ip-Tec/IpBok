@@ -1,7 +1,6 @@
 import { PrismaClient } from "@/src/generated";
 import { Role, RequestType, RequestStatus } from "@/src/generated";
 
-// @ts-ignore
 const prisma = new PrismaClient();
 
 async function main() {

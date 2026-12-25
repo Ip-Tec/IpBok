@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
     });
 
     // Format recent transactions
-    const recentTransactionsFormatted = recentTx.map((tx: any) => ({
+    const recentTransactionsFormatted = recentTx.map((tx) => ({
       id: tx.id,
       date: format(new Date(tx.date), "MMM dd, yyyy HH:mm"),
       description: tx.description,
@@ -101,7 +101,7 @@ export async function GET(req: NextRequest) {
     const incomeMap: Record<string, number> = {};
     const expenseMap: Record<string, number> = {};
 
-    chartTransactions.forEach((tx: any) => {
+    chartTransactions.forEach((tx) => {
       const monthKey = format(new Date(tx.date), "MMM");
       if (tx.type.name === "Deposit" || tx.type.name === "Income") {
         incomeMap[monthKey] = (incomeMap[monthKey] || 0) + tx.amount;

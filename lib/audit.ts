@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 
 /**
@@ -9,7 +10,7 @@ import { prisma } from "./prisma";
 export async function logAction(
   action: string,
   userId?: string,
-  details?: any,
+  details?: Prisma.InputJsonObject,
 ) {
   try {
     await prisma.auditLog.create({

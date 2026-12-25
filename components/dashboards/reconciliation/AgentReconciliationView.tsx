@@ -102,7 +102,7 @@ const AgentReconciliationView = ({ user }: AgentReconciliationViewProps) => {
                 <div>
                   <h3 className="font-semibold">Attention Required</h3>
                   <p className="text-sm">
-                    Your actual cash does not match the system's expected
+                    Your actual cash does not match the system&apos;s expected
                     amount. Please double-check your counts.
                   </p>
                 </div>

@@ -12,9 +12,10 @@ import KpiCard from "@/components/dashboards/KpiCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
+import type { AdminStatsJson } from "@/lib/api-types";
 
 export default function AdminDashboard() {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<AdminStatsJson | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -25,6 +26,7 @@ export default function AdminDashboard() {
   }, []);
 
   if (loading) return <div className="flex items-center justify-center min-h-screen">Loading Admin Stats...</div>;
+  if (!data) return <div className="p-8 text-destructive">Could not load the admin stats.</div>;
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">
@@ -79,7 +81,7 @@ export default function AdminDashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {data.recentBusinesses.map((b: any) => (
+                {data.recentBusinesses.map((b) => (
                   <tr key={b.id} className="hover:bg-muted/50 transition-colors">
                     <td className="px-6 py-4 font-medium">{b.name}</td>
                     <td className="px-6 py-4">

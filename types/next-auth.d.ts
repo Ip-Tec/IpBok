@@ -12,6 +12,7 @@ declare module "next-auth" {
       businessId: string;
       transactionsPerPage: number;
       businessType?: BusinessType | null;
+      impersonatorId?: string;
     } & DefaultSession["user"];
   }
 }
@@ -22,5 +23,6 @@ declare module "next-auth/jwt" {
     businessId?: string;
     transactionsPerPage: number;
     businessType?: BusinessType | null;
+    impersonatorId?: string;
   }
 }

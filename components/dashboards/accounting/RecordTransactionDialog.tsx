@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { PaymentMethod } from "@prisma/client";
+import { errorMessage } from "@/lib/error-message";
 
 interface RecordTransactionDialogProps {
   open: boolean;
@@ -89,7 +90,7 @@ export function RecordTransactionDialog({
       // Actually, I previously decided to use /api/transactions for both if simplified.
       // But to be safe and match the `endpoint` variable usage below:
 
-      const body: any = {
+      const body: Record<string, unknown> = {
         amount: parseFloat(amount),
         description,
         category,
@@ -122,8 +123,8 @@ export function RecordTransactionDialog({
         setAmount("");
         setDescription("");
       }
-    } catch (error: any) {
-      toast.error(error.message || "An error occurred.");
+    } catch (error) {
+      toast.error(errorMessage(error, "An error occurred."));
     } finally {
       setIsSubmitting(false);
     }

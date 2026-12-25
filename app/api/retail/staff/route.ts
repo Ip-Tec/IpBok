@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
       where: {
         businessId,
         role: {
-          in: ["MANAGER", "CASHIER"] as any
+          in: [Role.MANAGER, Role.CASHIER]
         }
       },
       include: {

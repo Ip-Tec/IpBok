@@ -30,14 +30,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useSession } from "next-auth/react";
+import { errorMessage } from "@/lib/error-message";
+import type { AdminBusinessJson, PricingPlanJson } from "@/lib/api-types";
 
 export default function AdminBusinessesPage() {
   const { data: session } = useSession();
-  const [businesses, setBusinesses] = useState<any[]>([]);
-  const [plans, setPlans] = useState<any[]>([]);
+  const [businesses, setBusinesses] = useState<AdminBusinessJson[]>([]);
+  const [plans, setPlans] = useState<PricingPlanJson[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [editingBusiness, setEditingBusiness] = useState<any>(null);
+  const [editingBusiness, setEditingBusiness] = useState<AdminBusinessJson | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,10 +63,10 @@ export default function AdminBusinessesPage() {
 
       setBusinesses(Array.isArray(bizData) ? bizData : []);
       setPlans(Array.isArray(planData) ? planData : []);
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      setError(err.message);
-      toast.error(err.message);
+      setError(errorMessage(err));
+      toast.error(errorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -76,6 +78,7 @@ export default function AdminBusinessesPage() {
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!editingBusiness) return;
     setIsUpdating(true);
     try {
       const response = await fetch(
@@ -270,7 +273,7 @@ export default function AdminBusinessesPage() {
                   onValueChange={(v) =>
                     setEditingBusiness({
                       ...editingBusiness,
-                      subscriptionStatus: v,
+                      subscriptionStatus: v as AdminBusinessJson["subscriptionStatus"],
                     })
                   }
                   disabled={session?.user?.role === "SUPPORT"}

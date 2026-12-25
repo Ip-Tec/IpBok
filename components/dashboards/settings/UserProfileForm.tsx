@@ -8,13 +8,15 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { User } from "@prisma/client";
 
+type ProfileChange = { firstName?: string; lastName?: string; email?: string };
+
 // Helper function to update user data
 const updateUser = async ({
   userId,
   data,
 }: {
   userId: string;
-  data: any;
+  data: ProfileChange;
 }): Promise<User> => {
   const res = await fetch(`/api/user/${userId}`, {
     method: "PUT",
@@ -40,7 +42,7 @@ const UserProfileForm = () => {
   const emailRef = useRef<HTMLInputElement>(null);
 
   const mutation = useMutation({
-    mutationFn: (newData: any) =>
+    mutationFn: (newData: ProfileChange) =>
       updateUser({ userId: userId!, data: newData }),
     onSuccess: async (data) => {
       toast.success("Profile updated successfully!");

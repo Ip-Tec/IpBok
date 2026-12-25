@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { applySubscriptionPayment, parseOrder } from "@/lib/subscription-payments";
+import { errorMessage } from "@/lib/error-message";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -68,9 +69,9 @@ export async function GET(req: NextRequest) {
         `${process.env.NEXTAUTH_URL}/dashboard/settings/billing?status=failed&message=${errorMessage}`,
       );
     }
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error verifying payment:", error);
-    const errorMsg = encodeURIComponent(error.message || "Payment verification failed");
+    const errorMsg = encodeURIComponent(errorMessage(error, "Payment verification failed"));
     return NextResponse.redirect(
       `${process.env.NEXTAUTH_URL}/dashboard/settings/billing?status=error&message=${errorMsg}`,
     );

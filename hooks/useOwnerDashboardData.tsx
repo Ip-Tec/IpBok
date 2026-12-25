@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { toast } from "@/hooks/use-toast";
+import { errorMessage } from "@/lib/error-message";
+import type { OwnerDashboardJson } from "@/lib/api-types";
 
 export const useOwnerDashboardData = () => {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<OwnerDashboardJson | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -15,8 +17,8 @@ export const useOwnerDashboardData = () => {
       }
       const result = await response.json();
       setData(result);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(errorMessage(err));
       toast({
         title: "Error",
         description: "Failed to fetch dashboard data.",

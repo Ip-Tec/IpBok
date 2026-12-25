@@ -26,6 +26,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { DatePickerWithRange } from "@/components/ui/DatePickerWithRange";
 import { cn } from "@/lib/utils";
+import type { AgentPerformanceJson, ReportsJson } from "@/lib/api-types";
 
 ChartJS.register(
   CategoryScale,
@@ -38,7 +39,7 @@ ChartJS.register(
 );
 
 // Helper function to fetch report data
-const getReportData = async (dateRange?: DateRange) => {
+const getReportData = async (dateRange?: DateRange): Promise<ReportsJson> => {
   const params = new URLSearchParams();
   if (dateRange?.from) {
     params.append("startDate", format(dateRange.from, "yyyy-MM-dd"));
@@ -58,7 +59,7 @@ const PerformanceMobileRow = ({
   agent,
   formatCurrency,
 }: {
-  agent: any;
+  agent: AgentPerformanceJson;
   formatCurrency: (v: number) => string;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -148,11 +149,11 @@ const OwnerReportsView = () => {
   };
 
   const chartData = {
-    labels: data?.revenueOverTime?.map((d: any) => d.date) || [],
+    labels: data?.revenueOverTime?.map((d) => d.date) || [],
     datasets: [
       {
         label: "Revenue",
-        data: data?.revenueOverTime?.map((d: any) => d.revenue) || [],
+        data: data?.revenueOverTime?.map((d) => d.revenue) || [],
         borderColor: "rgb(75, 192, 192)",
         backgroundColor: "rgba(75, 192, 192, 0.5)",
       },
@@ -259,7 +260,7 @@ const OwnerReportsView = () => {
                     </td>
                   </tr>
                 ) : (
-                  data?.agentPerformance?.map((agent: any) => (
+                  data?.agentPerformance?.map((agent) => (
                     <tr
                       key={agent.agentId}
                       className="bg-white border-b last:border-b-0 dark:bg-gray-800 dark:border-gray-700 hover:bg-gray-50 transition-colors"
@@ -288,7 +289,7 @@ const OwnerReportsView = () => {
             {isLoading ? (
               <div className="p-6 text-center">Loading...</div>
             ) : (
-              data?.agentPerformance?.map((agent: any) => (
+              data?.agentPerformance?.map((agent) => (
                 <PerformanceMobileRow
                   key={agent.agentId}
                   agent={agent}

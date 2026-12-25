@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { BusinessType, PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -23,7 +23,7 @@ async function main() {
     console.log(`- ${typeName}`);
   }
 
-  const pricingPlans = [
+  const pricingPlans: { type: BusinessType; price: number; trial: number }[] = [
     { type: "POS", price: 5000, trial: 60 },
     { type: "SME", price: 5000, trial: 60 },
     { type: "CORPORATE", price: 10000, trial: 30 },
@@ -34,10 +34,10 @@ async function main() {
   console.log("Seeding pricing plans...");
   for (const plan of pricingPlans) {
     await prisma.pricingPlan.upsert({
-      where: { businessType: plan.type as any },
+      where: { businessType: plan.type },
       update: { monthlyPrice: plan.price, trialDays: plan.trial },
       create: {
-        businessType: plan.type as any,
+        businessType: plan.type,
         monthlyPrice: plan.price,
         trialDays: plan.trial,
       },

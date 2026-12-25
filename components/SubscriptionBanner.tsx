@@ -6,10 +6,11 @@ import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { X, CreditCard } from "lucide-react";
+import type { SubscriptionJson } from "@/lib/api-types";
 
 export default function TrialProtectionBanner() {
   const { data: session } = useSession();
-  const [subscription, setSubscription] = useState<any>(null);
+  const [subscription, setSubscription] = useState<SubscriptionJson | null>(null);
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {

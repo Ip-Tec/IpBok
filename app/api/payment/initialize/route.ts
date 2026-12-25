@@ -9,6 +9,7 @@ import {
   priceInKobo,
 } from "@/lib/subscription-payments";
 import { v4 as uuidv4 } from "uuid";
+import { errorMessage } from "@/lib/error-message";
 
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -132,9 +133,9 @@ export async function POST(req: NextRequest) {
       authorization_url: data.data.authorization_url,
       reference: data.data.reference,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error initializing payment:", error);
-    return new NextResponse(JSON.stringify({ error: error.message }), {
+    return new NextResponse(JSON.stringify({ error: errorMessage(error) }), {
       status: 500,
       headers: { "Content-Type": "application/json" },
     });

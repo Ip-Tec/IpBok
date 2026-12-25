@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
     if (role === "OWNER") {
       // Use a transaction for consistency
       try {
-        const result = await prisma.$transaction(async (tx: any) => {
+        const result = await prisma.$transaction(async (tx) => {
           const newUser = await tx.user.create({
             data: {
               name,
@@ -165,7 +165,7 @@ export async function POST(request: NextRequest) {
     } else {
       try {
         if (businessId) {
-          user = await prisma.$transaction(async (tx: any) => {
+          user = await prisma.$transaction(async (tx) => {
             const newUser = await tx.user.create({
               data: { name, email, emailVerified: emailVerifiedDate, password: hashedPassword, role: role as Role },
             });

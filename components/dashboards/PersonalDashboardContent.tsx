@@ -47,21 +47,18 @@ const PersonalDashboardContent = (user: User) => {
     );
   }
 
-  if (error) {
+  if (error || !data) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <div className="text-2xl font-semibold text-destructive">
-          Error: {error}
+          Error: {error || "No data"}
         </div>
       </div>
     );
   }
 
   const { kpis, recentTransactions } = data;
-  console.log(data);
-  const hasCategoryData =
-    data.charts?.spendingCategoriesData?.labels &&
-    data.charts.spendingCategoriesData.labels.length > 0;
+  const hasCategoryData = data.charts?.spendingCategoriesData?.labels?.length > 0;
 
   const categoryData = hasCategoryData
     ? data.charts.spendingCategoriesData
@@ -189,7 +186,7 @@ const PersonalDashboardContent = (user: User) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {recentTransactions.slice(0, 5).map((tx: any, i: number) => (
+              {recentTransactions.slice(0, 5).map((tx, i) => (
                 <tr key={i} className="hover:bg-muted/50 transition-colors">
                   <td className="px-4 py-3 italic">{tx.datetime}</td>
                   <td className="px-4 py-3 font-medium">{tx.type}</td>
