@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { isAllowedCallbackUrl } from "@/lib/gateway";
 import PaystackCheckoutButton from "./checkout-button";
 
 interface PageProps {
@@ -63,7 +64,9 @@ export default async function GatewayPayPage(props: PageProps) {
   // Let's proceed assuming we will update `route.ts` to store the email in `paystackResponse`.
   
   const email = (tx.paystackResponse as any)?.original_email || "customer@example.com";
-  const callbackUrl = (tx.paystackResponse as any)?.callback_url;
+  const storedCallback = (tx.paystackResponse as any)?.callback_url;
+  // Checked again here for records saved before the gateway restricted it
+  const callbackUrl = isAllowedCallbackUrl(storedCallback) ? storedCallback : undefined;
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4">

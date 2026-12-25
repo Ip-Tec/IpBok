@@ -162,7 +162,17 @@ export const authOptions: NextAuthOptions = {
               select: { type: true },
             });
             token.businessType = business?.type;
+          } else {
+            // Removed from the business: do not keep access until the token expires
+            delete token.businessId;
+            delete token.businessType;
           }
+        } else {
+          // The account was deleted: this token must stop working
+          delete token.sub;
+          delete token.role;
+          delete token.businessId;
+          delete token.businessType;
         }
       }
       return token;

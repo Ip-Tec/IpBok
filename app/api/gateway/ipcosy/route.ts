@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '../../../../lib/prisma';
+import { buildGatewayMetadata, isAllowedCallbackUrl } from '../../../../lib/gateway';
 import { v4 as uuidv4 } from 'uuid';
 
 const IPCOSY_KEY_HEADER = 'x-ipbok-gateway-key';
@@ -67,6 +68,11 @@ export async function POST(req: NextRequest) {
       return badRequest('`email` is required');
     }
 
+    // The payer is sent here after paying, so it must be IpCosy's own site
+    if (payload.callback_url != null && !isAllowedCallbackUrl(payload.callback_url)) {
+      return badRequest('`callback_url` is not allowed');
+    }
+
     const reference = makeReference();
 
     // Use server-side secret key always
@@ -75,13 +81,7 @@ export async function POST(req: NextRequest) {
       email: email, 
       reference,
       callback_url: payload.callback_url,
-      metadata: {
-        product: 'ipcosy',
-        source: 'ip-bok',
-        purpose: 'feature_unlock',
-        original_email: email,
-        ...payload.metadata
-      },
+      metadata: buildGatewayMetadata(payload.metadata, email),
     };
 
     // Persist a gateway transaction record (authoritative record) - PENDING state

@@ -45,8 +45,8 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { productId, quantity, price } = body;
 
-    const product = await prisma.retailProduct.findUnique({
-      where: { id: productId },
+    const product = await prisma.retailProduct.findFirst({
+      where: { id: productId, businessId: session.user.businessId },
     });
 
     if (!product) {

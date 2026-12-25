@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Role } from "@/src/generated";
+import { Role } from "@prisma/client";
 import { v4 as uuidv4 } from "uuid";
 import { sendStaffInvitationEmail, sendStaffUpgradeEmail } from "@/lib/email";
 
@@ -10,6 +10,10 @@ export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id || !session.user.businessId) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+  }
+  // The list carries invitation tokens, which are enough to join as that role
+  if (!["OWNER", "MANAGER"].includes(session.user.role)) {
+    return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   }
 
   const businessId = session.user.businessId;
@@ -94,6 +98,11 @@ export async function POST(req: NextRequest) {
 
     if (!email || !role) {
       return NextResponse.json({ message: "Email and role are required" }, { status: 400 });
+    }
+
+    // ":" separates the fields of a stored invitation, so it must not appear here
+    if (typeof email !== "string" || !/^[^\s@:]+@[^\s@:]+$/.test(email)) {
+      return NextResponse.json({ message: "Invalid email address" }, { status: 400 });
     }
 
     if (!["MANAGER", "CASHIER"].includes(role)) {

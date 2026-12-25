@@ -50,6 +50,7 @@ export async function PATCH(
       const updatedUser = await tx.user.update({
         where: { id },
         data,
+        omit: { password: true },
       });
 
       if (businessType && session.user.role === "SUPERADMIN") {

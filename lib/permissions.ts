@@ -1,4 +1,4 @@
-﻿import { Role } from "@/src/generated";
+﻿import { Role } from "@prisma/client";
 import { User } from "@/lib/types";
 
 export enum Permission {
@@ -39,9 +39,10 @@ const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   [Role.AGENT]: [], // Agents have basic access handled by UI context
   [Role.SUPERADMIN]: Object.values(Permission),
   [Role.SUPPORT]: [Permission.VIEW_DASHBOARD, Permission.AUDIT_READ],
+  [Role.CASHIER]: [], // Cashiers work through the retail routes only
 };
 
-export function hasPermission(user: User, permission: Permission): boolean {
+export function hasPermission(user: Pick<User, "role">, permission: Permission): boolean {
   // Owner always has permission
   if (user.role === Role.OWNER) return true;
 

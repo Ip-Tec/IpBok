@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { toast } from "sonner";
-import { Business } from "@/src/generated";
+import { Business } from "@prisma/client";
 
 // Helper function to fetch business data
 const getBusiness = async (businessId: string): Promise<Business> => {
