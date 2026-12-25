@@ -4,6 +4,7 @@ export const runtime = "nodejs";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { sendPasswordResetEmail } from "@/lib/email";
+import { appUrl } from "@/lib/app-url";
 import { v4 as uuidv4 } from "uuid";
 
 export async function POST(request: Request) {
@@ -29,11 +30,7 @@ export async function POST(request: Request) {
     data: { identifier: email, token, expires },
   });
 
-  const protocol = request.headers.get("x-forwarded-proto") || "http";
-  const host = request.headers.get("host");
-  const baseUrl = `${protocol}://${host}`;
-
-  await sendPasswordResetEmail(email, token, baseUrl);
+  await sendPasswordResetEmail(email, token, appUrl());
 
   return NextResponse.json(
     { message: "Password reset email sent" },

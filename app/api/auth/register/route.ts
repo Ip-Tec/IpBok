@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { Role } from "@prisma/client";
 import { v4 as uuidv4 } from "uuid";
 import { sendVerificationEmail } from "@/lib/email";
+import { appUrl } from "@/lib/app-url";
 import { logAction } from "@/lib/audit";
 
 // Anyone can call this route, so the role in the body is only a request.
@@ -113,10 +114,7 @@ export async function POST(request: NextRequest) {
 
       // Send email
       try {
-        const protocol = request.nextUrl.protocol;
-        const host = request.headers.get("host");
-        const baseUrl = `${protocol}//${host}`;
-        await sendVerificationEmail(email, token, baseUrl);
+        await sendVerificationEmail(email, token, appUrl());
       } catch (emailError) {
         console.error("Failed to send email:", emailError);
         return NextResponse.json(

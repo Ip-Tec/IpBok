@@ -43,7 +43,22 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const { productId, quantity, price } = body;
+    const { productId } = body;
+    const quantity = Number(body.quantity);
+    const price = Number(body.price);
+
+    // A negative quantity would add stock and record a negative sale
+    if (
+      !Number.isInteger(quantity) ||
+      quantity <= 0 ||
+      !Number.isFinite(price) ||
+      price < 0
+    ) {
+      return NextResponse.json(
+        { message: "Enter a whole quantity above zero and a valid price" },
+        { status: 400 },
+      );
+    }
 
     const product = await prisma.retailProduct.findFirst({
       where: { id: productId, businessId: session.user.businessId },
@@ -57,16 +72,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ message: "Insufficient stock" }, { status: 400 });
     }
 
-    const totalAmount = Number(price) * Number(quantity);
-    const profit = (Number(price) - product.costPrice) * Number(quantity);
+    const totalAmount = price * quantity;
+    const profit = (price - product.costPrice) * quantity;
 
     // Transactional update: Record sale and update stock
     const sale = await prisma.$transaction([
       prisma.retailSale.create({
         data: {
           productId,
-          quantity: Number(quantity),
-          price: Number(price),
+          quantity,
+          price,
           totalAmount,
           profit,
           businessId: session.user.businessId,
@@ -77,7 +92,7 @@ export async function POST(req: NextRequest) {
         where: { id: productId },
         data: {
           stockQuantity: {
-            decrement: Number(quantity),
+            decrement: quantity,
           },
         },
       }),
