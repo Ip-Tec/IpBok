@@ -37,6 +37,7 @@ import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import { NotificationBell } from "@/components/NotificationBell";
 import { AgentProfitSummary } from "./agents/AgentProfitSummary";
 import { useOwnerDashboardData } from "@/hooks/useOwnerDashboardData";
+import type { AgentReconciliationJson, DashboardTransactionJson } from "@/lib/api-types";
 
 ChartJS.register(
   CategoryScale,
@@ -68,7 +69,7 @@ const TabButton = ({ name, activeTab, setActiveTab }: TabButtonProps) => (
   </button>
 );
 
-const ReconciliationMobileRow = ({ agent }: { agent: any }) => {
+const ReconciliationMobileRow = ({ agent }: { agent: AgentReconciliationJson }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -135,7 +136,7 @@ const ReconciliationMobileRow = ({ agent }: { agent: any }) => {
   );
 };
 
-const TransactionDashMobileRow = ({ tx }: { tx: any }) => {
+const TransactionDashMobileRow = ({ tx }: { tx: DashboardTransactionJson }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -238,11 +239,11 @@ const OwnerDashboardContent = (user: User) => {
     );
   }
 
-  if (error) {
+  if (error || !data) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <div className="text-2xl font-semibold text-destructive">
-          Error: {error}
+          Error: {error || "No data"}
         </div>
       </div>
     );
@@ -250,25 +251,25 @@ const OwnerDashboardContent = (user: User) => {
 
   const { kpis, charts, recentTransactions, dailyReconciliation } = data;
   const totalExpectedCash = dailyReconciliation.reduce(
-    (acc: any, agent: any) => acc + agent.expected,
+    (acc, agent) => acc + agent.expected,
     0,
   );
   const totalSubmittedCash = dailyReconciliation.reduce(
-    (acc: any, agent: any) => acc + agent.submitted,
+    (acc, agent) => acc + agent.submitted,
     0,
   );
   const totalCharges = dailyReconciliation.reduce(
-    (acc: any, agent: any) => acc + (agent.charges || 0),
+    (acc, agent) => acc + (agent.charges || 0),
     0,
   );
   const difference = totalSubmittedCash - totalExpectedCash;
 
   const agentProfitData = {
-    labels: dailyReconciliation.map((agent: any) => agent.name),
+    labels: dailyReconciliation.map((agent) => agent.name),
     datasets: [
       {
         label: "Profit",
-        data: dailyReconciliation.map((agent: any) => agent.charges || 0),
+        data: dailyReconciliation.map((agent) => agent.charges || 0),
         backgroundColor: [
           "rgba(255, 99, 132, 0.5)",
           "rgba(54, 162, 235, 0.5)",
@@ -563,7 +564,7 @@ const OwnerDashboardContent = (user: User) => {
                       </tr>
                     </thead>
                     <tbody>
-                      {dailyReconciliation.map((agent: any, index: number) => (
+                      {dailyReconciliation.map((agent, index) => (
                         <tr
                           key={index}
                           className="bg-card border-b border-border hover:bg-muted/50 transition-colors"
@@ -615,7 +616,7 @@ const OwnerDashboardContent = (user: User) => {
 
                 {/* Mobile View */}
                 <div className="md:hidden divide-y divide-border">
-                  {dailyReconciliation.map((agent: any, index: number) => (
+                  {dailyReconciliation.map((agent, index) => (
                     <ReconciliationMobileRow key={index} agent={agent} />
                   ))}
                 </div>
@@ -657,7 +658,7 @@ const OwnerDashboardContent = (user: User) => {
                     </tr>
                   </thead>
                   <tbody>
-                    {recentTransactions.map((tx: any, index: number) => (
+                    {recentTransactions.map((tx, index) => (
                       <tr
                         key={index}
                         className="bg-card border-b border-border hover:bg-muted/50 transition-colors text-foreground"
@@ -693,7 +694,7 @@ const OwnerDashboardContent = (user: User) => {
 
               {/* Mobile View */}
               <div className="md:hidden divide-y divide-border">
-                {recentTransactions.map((tx: any, index: number) => (
+                {recentTransactions.map((tx, index) => (
                   <TransactionDashMobileRow key={index} tx={tx} />
                 ))}
               </div>

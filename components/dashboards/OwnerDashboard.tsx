@@ -56,7 +56,14 @@ const KpiCard = ({
   icon: Icon,
   change,
   changeType,
-}: any) => (
+}: {
+  title: string;
+  value: React.ReactNode;
+  description?: string;
+  icon: React.ElementType;
+  change?: string;
+  changeType?: "increase" | "decrease";
+}) => (
   <div className="p-4 bg-white rounded-lg shadow dark:bg-gray-800">
     <div className="flex items-center">
       <div className="p-3 bg-indigo-100 dark:bg-indigo-900/30 rounded-full">

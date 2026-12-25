@@ -79,7 +79,7 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    const agentIds = agentPerformance.map((p: any) => p.recordedById);
+    const agentIds = agentPerformance.map((p) => p.recordedById);
     const agents = await prisma.user.findMany({
       where: {
         id: {
@@ -92,8 +92,8 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    const agentPerformanceData = agentPerformance.map((p: any) => {
-      const agent = agents.find((a: any) => a.id === p.recordedById);
+    const agentPerformanceData = agentPerformance.map((p) => {
+      const agent = agents.find((a) => a.id === p.recordedById);
       return {
         agentId: p.recordedById,
         agentName: agent?.name || "Unknown Agent",
@@ -119,7 +119,7 @@ export async function GET(req: NextRequest) {
     });
 
     const revenueOverTime = transactionsForChart.reduce(
-      (acc: any, transaction: any) => {
+      (acc, transaction) => {
         const date = transaction.date.toISOString().split("T")[0]; // Get YYYY-MM-DD
         if (!acc[date]) {
           acc[date] = 0;

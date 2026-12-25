@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { errorMessage } from "@/lib/error-message";
+import type { ChartJson } from "@/lib/api-types";
 
 interface DashboardData {
   kpis: {
@@ -17,7 +19,7 @@ interface DashboardData {
     amount: number;
     recordedBy: string;
   }[];
-  charts?: any;
+  charts?: ChartJson;
 }
 
 export function useAccountingDashboardData() {
@@ -38,8 +40,8 @@ export function useAccountingDashboardData() {
       }
       const json = await res.json();
       setData(json);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(errorMessage(err));
     } finally {
       setIsLoading(false);
     }

@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { errorMessage } from "@/lib/error-message";
 
 interface SendUserEmailDialogProps {
   userEmail: string;
@@ -57,8 +58,8 @@ export function SendUserEmailDialog({
       setIsOpen(false);
       setSubject("");
       setMessage("");
-    } catch (error: any) {
-      toast.error(error.message || "An unknown error occurred.");
+    } catch (error) {
+      toast.error(errorMessage(error, "An unknown error occurred."));
     } finally {
       setIsSubmitting(false);
     }

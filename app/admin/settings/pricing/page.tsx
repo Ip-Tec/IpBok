@@ -5,9 +5,10 @@ import { CreditCard, Save, Calendar, Info } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import type { PricingPlanJson } from "@/lib/api-types";
 
 export default function AdminPricingPage() {
-  const [plans, setPlans] = useState<any[]>([]);
+  const [plans, setPlans] = useState<PricingPlanJson[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
 
@@ -18,7 +19,7 @@ export default function AdminPricingPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleUpdate = async (plan: any) => {
+  const handleUpdate = async (plan: PricingPlanJson) => {
     setSaving(plan.id);
     try {
       const res = await fetch("/api/admin/pricing", {
@@ -130,7 +131,7 @@ export default function AdminPricingPage() {
           <ul className="text-sm text-muted-foreground space-y-2 list-disc list-inside">
             <li><strong>POS Businesses</strong> usually expect longer trials (60 days) to get comfortable with the float system.</li>
             <li><strong>Corporate Plans</strong> should have higher prices as they handle larger teams and more transactions.</li>
-            <li><strong>Personal Packages</strong> act as a "Freemium" hook to bring users into the ecosystem.</li>
+            <li><strong>Personal Packages</strong> act as a &quot;Freemium&quot; hook to bring users into the ecosystem.</li>
           </ul>
         </div>
       </div>

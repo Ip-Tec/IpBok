@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-// @ts-ignore
 import withPWA from "next-pwa";
 
 const nextConfig: NextConfig = {
@@ -8,4 +7,5 @@ const nextConfig: NextConfig = {
 
 export default withPWA({
   dest: "public",
-})(nextConfig as any);
+  // next-pwa is typed against its own, older copy of Next.js
+})(nextConfig as unknown as Parameters<ReturnType<typeof withPWA>>[0]);

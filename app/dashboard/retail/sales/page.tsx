@@ -9,14 +9,15 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { useSession } from "next-auth/react";
+import type { RetailProductJson, RetailSaleJson } from "@/lib/api-types";
 
 export default function SalesPage() {
   const { data: session } = useSession();
   const userRole = session?.user?.role?.toUpperCase();
   const isCashier = userRole === "CASHIER";
 
-  const [sales, setSales] = useState<any[]>([]);
-  const [products, setProducts] = useState<any[]>([]);
+  const [sales, setSales] = useState<RetailSaleJson[]>([]);
+  const [products, setProducts] = useState<RetailProductJson[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaleModalOpen, setIsSaleModalOpen] = useState(false);
   
@@ -27,7 +28,7 @@ export default function SalesPage() {
     price: "",
   });
 
-  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [selectedProduct, setSelectedProduct] = useState<RetailProductJson | null>(null);
 
   useEffect(() => {
     fetchData();
@@ -52,11 +53,11 @@ export default function SalesPage() {
 
   const handleProductChange = (id: string) => {
     const product = products.find(p => p.id === id);
-    setSelectedProduct(product);
+    setSelectedProduct(product ?? null);
     setFormData({
       ...formData,
       productId: id,
-      price: product?.sellingPrice || product?.minPrice || "",
+      price: String(product?.sellingPrice || product?.minPrice || ""),
     });
   };
 
@@ -89,7 +90,7 @@ export default function SalesPage() {
   };
 
   const totalSalesAmount = sales.reduce((acc, sale) => acc + sale.totalAmount, 0);
-  const totalProfitAmount = sales.reduce((acc, sale) => acc + sale.profit, 0);
+  const totalProfitAmount = sales.reduce((acc, sale) => acc + (sale.profit ?? 0), 0);
 
   return (
     <div className="p-4 md:p-8 space-y-6">
@@ -159,7 +160,7 @@ export default function SalesPage() {
                   {!isCashier && (
                     <div className="flex justify-between text-green-600">
                       <span>Est. Profit:</span>
-                      <span className="font-bold">₦{((parseFloat(formData.price || "0") - selectedProduct.costPrice) * parseFloat(formData.quantity || "0")).toLocaleString()}</span>
+                      <span className="font-bold">₦{((parseFloat(formData.price || "0") - (selectedProduct.costPrice ?? 0)) * parseFloat(formData.quantity || "0")).toLocaleString()}</span>
                     </div>
                   )}
                 </div>

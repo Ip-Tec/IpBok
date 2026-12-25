@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const result = await prisma.$transaction(async (tx: any) => {
+    const result = await prisma.$transaction(async (tx) => {
       // 1. Create User
       const user = await tx.user.create({
         data: {
@@ -153,7 +153,7 @@ export async function GET(req: NextRequest) {
     });
 
     const agents = await Promise.all(
-      memberships.map(async (m: any) => {
+      memberships.map(async (m) => {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         const tomorrow = new Date(today);

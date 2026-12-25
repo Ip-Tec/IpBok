@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { Role } from "@prisma/client";
+import { PaymentMethod, Prisma, Role, TransactionStatus } from "@prisma/client";
 import { logAction } from "@/lib/audit";
 
 export async function GET(req: NextRequest) {
@@ -47,14 +47,11 @@ export async function GET(req: NextRequest) {
 
   const skip = (page - 1) * limit;
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const where: any = {
-    businessId: businessId,
-    AND: [],
-  };
+  const filters: Prisma.TransactionWhereInput[] = [];
+  const where: Prisma.TransactionWhereInput = { businessId, AND: filters };
 
   if (searchQuery) {
-    where.AND.push({
+    filters.push({
       OR: [
         {
           recordedBy: {
@@ -71,22 +68,22 @@ export async function GET(req: NextRequest) {
   }
 
   if (status && status !== "all") {
-    where.AND.push({ status: status });
+    filters.push({ status: status as TransactionStatus });
   }
 
   if (type && type !== "all") {
     // Handle aliasing for legacy types
     if (type === "Deposit") {
-      where.AND.push({ type: { name: { in: ["Deposit", "Income"] } } });
+      filters.push({ type: { name: { in: ["Deposit", "Income"] } } });
     } else if (type === "Withdrawal") {
-      where.AND.push({ type: { name: { in: ["Withdrawal", "Expense"] } } });
+      filters.push({ type: { name: { in: ["Withdrawal", "Expense"] } } });
     } else {
-      where.AND.push({ type: { name: type } });
+      filters.push({ type: { name: type } });
     }
   }
 
   if (paymentMethod && paymentMethod !== "all") {
-    where.AND.push({ paymentMethod: paymentMethod });
+    filters.push({ paymentMethod: paymentMethod as PaymentMethod });
   }
 
   if (startDate) {
@@ -94,11 +91,7 @@ export async function GET(req: NextRequest) {
     from.setHours(0, 0, 0, 0);
     const to = endDate ? new Date(endDate) : new Date(from);
     to.setHours(23, 59, 59, 999);
-    where.AND.push({ date: { gte: from, lte: to } });
-  }
-
-  if (where.AND.length === 0) {
-    delete where.AND;
+    filters.push({ date: { gte: from, lte: to } });
   }
 
   try {
@@ -267,7 +260,7 @@ export async function POST(req: NextRequest) {
     const newTransaction = await prisma.transaction.create({
       data: {
         amount: parsedAmount,
-        paymentMethod: paymentMethod as any, // Type assertion for enum
+        paymentMethod: paymentMethod as PaymentMethod,
         description: description || null,
         date: new Date(date),
         recordedById: session.user.id, // The user performing the action

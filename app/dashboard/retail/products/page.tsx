@@ -10,14 +10,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { toast } from "sonner";
 import { Textarea } from "@/components/ui/textarea";
 import { useSession } from "next-auth/react";
+import type { RetailProductJson } from "@/lib/api-types";
 
 export default function ProductsPage() {
   const { data: session } = useSession();
   const userRole = session?.user?.role?.toUpperCase();
   const isCashier = userRole === "CASHIER";
 
-  const [products, setProducts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [products, setProducts] = useState<RetailProductJson[]>([]);
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -71,9 +72,9 @@ export default function ProductsPage() {
     const min = parseFloat(formData.minPrice) || 0;
     const max = parseFloat(formData.maxPrice) || 0;
 
-    let fixed = sell - cost;
-    let minProf = min > 0 ? min - cost : 0;
-    let maxProf = max > 0 ? max - cost : 0;
+    const fixed = sell - cost;
+    const minProf = min > 0 ? min - cost : 0;
+    const maxProf = max > 0 ? max - cost : 0;
 
     setProfitCalc({ min: minProf, max: maxProf, fixed });
   };
@@ -339,7 +340,7 @@ export default function ProductsPage() {
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Selling Price:</span>
                     <span className="font-bold text-primary">
-                      {product.sellingPrice ? `₦${product.sellingPrice.toLocaleString()}` : `₦${product.minPrice.toLocaleString()} - ₦${product.maxPrice.toLocaleString()}`}
+                      {product.sellingPrice ? `₦${product.sellingPrice.toLocaleString()}` : `₦${(product.minPrice ?? 0).toLocaleString()} - ₦${(product.maxPrice ?? 0).toLocaleString()}`}
                     </span>
                   </div>
                 </div>
@@ -351,7 +352,7 @@ export default function ProductsPage() {
                         <TrendingUp className="w-3 h-3 mr-1" /> Est. Profit (per unit)
                       </span>
                       <span className="text-sm font-bold text-green-700 dark:text-green-500">
-                        ₦{( (product.sellingPrice || product.minPrice) - product.costPrice).toLocaleString()}
+                        ₦{( (product.sellingPrice || product.minPrice || 0) - (product.costPrice ?? 0)).toLocaleString()}
                       </span>
                     </div>
                   </div>

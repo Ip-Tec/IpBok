@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
     });
 
     // 3. Profit by Category (Doughnut) - Hide for Cashiers
-    let categoryProfit: any[] = [];
+    let categoryProfit: { name: string; profit: number }[] = [];
     if (!isCashier) {
       const categories = await prisma.retailCategory.findMany({
         where: { businessId },

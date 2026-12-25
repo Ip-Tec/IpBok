@@ -12,10 +12,11 @@ import { Progress } from "@/components/ui/progress";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import type { PricingPlanJson, SubscriptionJson } from "@/lib/api-types";
 
 export default function BillingPage() {
-  const [subscription, setSubscription] = useState<any>(null);
-  const [allPlans, setAllPlans] = useState<any[]>([]);
+  const [subscription, setSubscription] = useState<SubscriptionJson | null>(null);
+  const [allPlans, setAllPlans] = useState<PricingPlanJson[]>([]);
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [upgrading, setUpgrading] = useState(false);
@@ -198,7 +199,10 @@ export default function BillingPage() {
                 <Progress value={percentUsed} className="h-2" />
                 <p className="text-xs text-muted-foreground italic">
                   Your trial ends on{" "}
-                  {new Date(subscription.trialEndsAt).toLocaleDateString()}.
+                  {subscription.trialEndsAt
+                    ? new Date(subscription.trialEndsAt).toLocaleDateString()
+                    : "a date not set yet"}
+                  .
                 </p>
               </div>
             )}
@@ -212,9 +216,9 @@ export default function BillingPage() {
                   </h4>
                   <p className="text-sm text-green-700/80 dark:text-green-400/80">
                     Your next payment is due on{" "}
-                    {new Date(
-                      subscription.subscriptionEndsAt,
-                    ).toLocaleDateString()}
+                    {subscription.subscriptionEndsAt
+                      ? new Date(subscription.subscriptionEndsAt).toLocaleDateString()
+                      : "a date not set yet"}
                     .
                   </p>
                 </div>

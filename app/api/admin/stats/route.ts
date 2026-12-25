@@ -61,7 +61,7 @@ export async function GET(req: NextRequest) {
         totalTransactionsToday,
         totalVolumeToday: totalVolumeToday._sum.amount || 0,
       },
-      recentBusinesses: recentBusinesses.map((b: any) => ({
+      recentBusinesses: recentBusinesses.map((b) => ({
         id: b.id,
         name: b.name,
         type: b.type,

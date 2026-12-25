@@ -74,7 +74,7 @@ const AgentMobileRow = ({
                 {agent.role}
               </span>
             </div>
-            <div className="text-gray-500">Today's Tx:</div>
+            <div className="text-gray-500">Today&apos;s Tx:</div>
             <div className="text-secondary-foreground text-right font-medium">
               {agent.dailyTransactionCount}
             </div>

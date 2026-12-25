@@ -59,7 +59,7 @@ export async function PATCH(
       );
     }
 
-    await prisma.$transaction(async (tx: any) => {
+    await prisma.$transaction(async (tx) => {
       // Update request
       await tx.request.update({
         where: { id: requestId },

@@ -30,41 +30,13 @@ export default async function GatewayPayPage(props: PageProps) {
     );
   }
 
-  // Get original email, fallback to unknown
-  // We need to parse metadata if it's stored as Json
-  const metadata = tx.paystackResponse as any; // or wherever we put it.
-  // Wait, in our schema: `paystackResponse Json?`
-  // But we stored metadata in the *init* body. We didn't store it in a separate column.
-  // We can't easily access the email from `paystackResponse` because that's usually the *response* from Paystack Init (which we failed or didn't do fully yet, or maybe we did).
-  // Actually, we do have `authorizationUrl` locally if we did server-side init.
-  // But now we want client-side init.
-  // The `GatewayTransaction` model doesn't store `email` explicitly.
-  // We should add `email` to the GatewayTransaction model OR rely on the client passing it again? No, secure link.
-  
-  // Let's assume for now we can get the email from the `paystackResponse` if we saved the INIT payload there?
-  // In `route.ts`, we did: `paystackResponse: data`. Data was the response from Paystack Init.
-  // The response from Paystack Init usually just has { authorization_url, access_code, reference }.
-  // It does NOT have the email.
-  
-  // CRITICAL: We need the email to initialize the payment client-side.
-  // We should fetch the email or store it.
-  // Since we can't change schema easily right now without migration, lets check if we can pass it in query param (less secure but ok for email) OR check if we have it.
-  
-  // Actually, wait. We are "Initializing" via API first, THEN redirecting here.
-  // In the API `route.ts`, we have the email.
-  // We can update `route.ts` to store the email in `paystackResponse` or a new field.
-  // Or, since we are doing a UI flow, maybe we don't init with Paystack server-side anymore?
-  // User said: "Invalid merchant selected" via Server-side.
-  // If we init client-side using `react-paystack`, we need the email.
-  
-  // Quick fix: Add `email` to the `GatewayTransaction` model? 
-  // User didn't authorize schema change.
-  // We can store it in `paystackResponse` field as a JSON object: `{ ...paystackData, _internal_email: email }`.
-  
-  // Let's proceed assuming we will update `route.ts` to store the email in `paystackResponse`.
-  
-  const email = (tx.paystackResponse as any)?.original_email || "customer@example.com";
-  const storedCallback = (tx.paystackResponse as any)?.callback_url;
+  // Saved by the gateway API when the payment was started
+  const context = tx.paystackResponse as {
+    original_email?: string;
+    callback_url?: string;
+  } | null;
+  const email = context?.original_email || "customer@example.com";
+  const storedCallback = context?.callback_url;
   // Checked again here for records saved before the gateway restricted it
   const callbackUrl = isAllowedCallbackUrl(storedCallback) ? storedCallback : undefined;
 

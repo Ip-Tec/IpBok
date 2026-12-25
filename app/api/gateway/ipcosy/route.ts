@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '../../../../lib/prisma';
 import { buildGatewayMetadata, isAllowedCallbackUrl } from '../../../../lib/gateway';
 import { coversAmount } from '../../../../lib/subscription-payments';
@@ -198,7 +199,7 @@ export async function GET(req: NextRequest) {
 
     // Update Local Record based on Paystack status
     try {
-        const updateData: any = {
+        const updateData: Prisma.GatewayTransactionUpdateInput = {
             paystackResponse: data
         };
 

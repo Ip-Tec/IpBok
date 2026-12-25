@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { startOfDay, subDays, format, eachDayOfInterval } from "date-fns";
+import type { AgentReconciliationJson } from "@/lib/api-types";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -26,16 +27,16 @@ export async function GET(req: NextRequest) {
     });
 
     const totalBalance = financialAccounts.reduce(
-      (sum: number, account: any) => sum + account.balance,
+      (sum, account) => sum + account.balance,
       0,
     );
     const cashBalance = financialAccounts
-      .filter((acc: any) => acc.type === "CASH")
-      .reduce((sum: number, acc: any) => sum + acc.balance, 0);
+      .filter((acc) => acc.type === "CASH")
+      .reduce((sum, acc) => sum + acc.balance, 0);
 
     const bankBalance = financialAccounts
-      .filter((acc: any) => acc.type === "BANK")
-      .reduce((sum: number, acc: any) => sum + acc.balance, 0);
+      .filter((acc) => acc.type === "BANK")
+      .reduce((sum, acc) => sum + acc.balance, 0);
 
     const today = startOfDay(new Date());
     const todaysTransactions = await prisma.transaction.findMany({
@@ -51,7 +52,7 @@ export async function GET(req: NextRequest) {
     });
 
     // Calculate Today's Net
-    const todaysNet = todaysTransactions.reduce((sum: number, tx: any) => {
+    const todaysNet = todaysTransactions.reduce((sum, tx) => {
       if (
         tx.type.name === "Deposit" ||
         tx.type.name === "Charge" ||
@@ -86,7 +87,7 @@ export async function GET(req: NextRequest) {
     let currentMonthExpenses = 0;
     const categoryMap: Record<string, number> = {};
 
-    monthTransactions.forEach((tx: any) => {
+    monthTransactions.forEach((tx) => {
       if (
         tx.type.name === "Deposit" ||
         tx.type.name === "Charge" ||
@@ -108,7 +109,7 @@ export async function GET(req: NextRequest) {
     // Agent-related metrics are irrelevant for PERSONAL accounts
     let activeAgents = 0;
     let pendingReconciliations = 0;
-    let dailyReconciliation: any[] = [];
+    let dailyReconciliation: AgentReconciliationJson[] = [];
 
     if (session.user.businessType !== "PERSONAL") {
       const activeAgentTransactions = await prisma.transaction.findMany({
@@ -164,7 +165,7 @@ export async function GET(req: NextRequest) {
       {} as Record<string, { revenue: number; expenses: number }>,
     );
 
-    last7DaysTransactions.forEach((tx: any) => {
+    last7DaysTransactions.forEach((tx) => {
       const formattedDate = format(tx.date, "yyyy-MM-dd");
       if (dailyData[formattedDate]) {
         if (
@@ -359,7 +360,7 @@ export async function GET(req: NextRequest) {
           ],
         },
       },
-      recentTransactions: recentTransactions.map((tx: any) => {
+      recentTransactions: recentTransactions.map((tx) => {
         const date = new Date(tx.createdAt);
         const formattedDate = format(date, "MMM dd, yyyy");
         const formattedTime = date.toLocaleTimeString("en-US", {

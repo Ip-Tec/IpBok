@@ -19,8 +19,8 @@ export default function NotFound() {
           404 - Page <span className="text-gradient">Not Found</span>
         </h1>
         <p className="mb-8 text-lg text-muted-foreground max-w-md mx-auto">
-          Oops! The page you're looking for doesn't exist or has been moved. 
-          Let's get you back on track.
+          Oops! The page you&apos;re looking for doesn&apos;t exist or has been moved. 
+          Let&apos;s get you back on track.
         </p>
         <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Link href="/">

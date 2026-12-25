@@ -7,13 +7,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 
+type PasswordChange = { currentPassword?: string; newPassword?: string };
+
 // Helper function to update password
 const updatePassword = async ({
   userId,
   data,
 }: {
   userId: string;
-  data: any;
+  data: PasswordChange;
 }) => {
   const res = await fetch(`/api/user/${userId}/password`, {
     method: "PUT",
@@ -38,7 +40,7 @@ const PasswordManagementForm = () => {
   const confirmPasswordRef = useRef<HTMLInputElement>(null);
 
   const mutation = useMutation({
-    mutationFn: (newData: any) =>
+    mutationFn: (newData: PasswordChange) =>
       updatePassword({ userId: userId!, data: newData }),
     onSuccess: () => {
       toast.success("Password updated successfully!");

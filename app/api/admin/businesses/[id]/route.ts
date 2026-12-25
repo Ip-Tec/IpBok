@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logAction } from "@/lib/audit";
+import { Prisma } from "@prisma/client";
 
 export async function PATCH(
   req: NextRequest,
@@ -40,7 +41,7 @@ export async function PATCH(
       }
     }
 
-    const data: any = {};
+    const data: Prisma.BusinessUncheckedUpdateInput = {};
     if (
       subscriptionStatus !== undefined &&
       session.user.role === "SUPERADMIN"
@@ -48,7 +49,8 @@ export async function PATCH(
       data.subscriptionStatus = subscriptionStatus;
     }
     if (trialEndsAt !== undefined) {
-      data.trialEndsAt = new Date(trialEndsAt);
+      // new Date(null) would set the trial to end in 1970
+      data.trialEndsAt = trialEndsAt ? new Date(trialEndsAt) : null;
     }
     if (planId !== undefined && session.user.role === "SUPERADMIN") {
       data.planId = planId;

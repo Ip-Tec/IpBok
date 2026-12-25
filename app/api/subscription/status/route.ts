@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
 
     if (!planId) {
       const defaultPlan = await prisma.pricingPlan.findUnique({
-        where: { businessType: activeType as any },
+        where: { businessType: activeType },
       });
       if (defaultPlan) {
         planId = defaultPlan.id;
@@ -48,7 +48,7 @@ export async function GET(req: NextRequest) {
         await prisma.business.update({
           where: { id: business.id },
           data: {
-            type: activeType as any,
+            type: activeType,
             planId: planId,
           },
         });

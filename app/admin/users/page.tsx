@@ -24,14 +24,16 @@ import {
 } from "@/components/ui/select";
 import { Role } from "@prisma/client";
 import { useSession } from "next-auth/react";
+import { errorMessage } from "@/lib/error-message";
+import type { AdminUserJson } from "@/lib/api-types";
 
 export default function AdminUsersPage() {
   const { data: session } = useSession();
-  const [users, setUsers] = useState<any[]>([]);
+  const [users, setUsers] = useState<AdminUserJson[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [editingUser, setEditingUser] = useState<any>(null);
+  const [editingUser, setEditingUser] = useState<AdminUserJson | null>(null);
   const [isUpdating, setIsUpdating] = useState(false);
 
   const roles = Object.values(Role);
@@ -48,10 +50,10 @@ export default function AdminUsersPage() {
       }
       const data = await res.json();
       setUsers(data);
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      setError(err.message);
-      toast.error(err.message);
+      setError(errorMessage(err));
+      toast.error(errorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -69,6 +71,7 @@ export default function AdminUsersPage() {
 
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!editingUser) return;
     setIsUpdating(true);
     try {
       const response = await fetch(`/api/admin/users/${editingUser.id}`, {
@@ -124,8 +127,8 @@ export default function AdminUsersPage() {
       }
       setUsers((prev) => prev.filter((u) => u.id !== id));
       toast.success("User deleted successfully");
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(errorMessage(error));
     }
   };
 
@@ -152,8 +155,8 @@ export default function AdminUsersPage() {
       toast.success("Logging in as user...");
       // Force reload to pick up new cookie
       window.location.href = "/dashboard";
-    } catch (error: any) {
-      toast.error(error.message);
+    } catch (error) {
+      toast.error(errorMessage(error));
     }
   };
 
@@ -282,8 +285,8 @@ export default function AdminUsersPage() {
                         </td>
                         <td className="px-6 py-4 flex items-center gap-2">
                           <SendUserEmailDialog
-                            userEmail={u.email}
-                            userName={u.name || u.email}
+                            userEmail={u.email ?? ""}
+                            userName={u.name || u.email || ""}
                           />
 
                           <Button
@@ -395,7 +398,7 @@ export default function AdminUsersPage() {
                 <Select
                   value={editingUser.businessType || ""}
                   onValueChange={(v) =>
-                    setEditingUser({ ...editingUser, businessType: v })
+                    setEditingUser({ ...editingUser, businessType: v as AdminUserJson["businessType"] })
                   }
                   disabled={session?.user?.role === "SUPPORT"}
                 >

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
@@ -10,7 +11,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const whereClause: any = { businessId: session.user.businessId };
+    const whereClause: Prisma.RetailSaleWhereInput = { businessId: session.user.businessId };
     
     // Cashiers only see their own sales
     if (session.user.role === "CASHIER") {

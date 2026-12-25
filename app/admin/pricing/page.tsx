@@ -15,10 +15,11 @@ import {
 } from "@/components/ui/card";
 import { BusinessType } from "@prisma/client";
 import { useSession } from "next-auth/react";
+import type { PricingPlanJson } from "@/lib/api-types";
 
 export default function AdminPricingPage() {
   const { data: session } = useSession();
-  const [plans, setPlans] = useState<any[]>([]);
+  const [plans, setPlans] = useState<PricingPlanJson[]>([]);
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState<string | null>(null);
 
@@ -112,8 +113,8 @@ function PricingCard({
   isSaving,
   isReadOnly,
 }: {
-  plan: any;
-  onSave: any;
+  plan: Omit<PricingPlanJson, "id">;
+  onSave: (type: string, price: string, days: string) => void;
   isSaving: boolean;
   isReadOnly?: boolean;
 }) {

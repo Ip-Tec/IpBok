@@ -244,7 +244,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
   const isRetailStaff = businessType === "RETAIL" && ["OWNER", "MANAGER", "CASHIER"].includes(user.role.toUpperCase());
 
-  let navLinks = isAdmin
+  const navLinks = isAdmin
     ? adminSidebarNavLinks
     : isRetailStaff
       ? retailSidebarNavLinks.filter(l => l.roles.includes(user.role.toUpperCase()))

@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Role } from "@prisma/client";
+import { errorMessage } from "@/lib/error-message";
 
 export async function GET(
   req: NextRequest,
@@ -88,10 +89,10 @@ export async function PUT(
     });
 
     return NextResponse.json(updatedBusiness);
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error updating business:", error);
     return NextResponse.json(
-      { message: error.message || "Internal Server Error" },
+      { message: errorMessage(error, "Internal Server Error") },
       { status: 500 },
     );
   }

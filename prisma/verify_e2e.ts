@@ -2,7 +2,6 @@ import { PrismaClient } from "@/src/generated/client";
 // Trying relative path to generated client since @prisma/client might be an alias handling issue in standalone script
 // If this fails, we will try @prisma/client
 
-// @ts-ignore
 const prisma = new PrismaClient();
 
 async function main() {

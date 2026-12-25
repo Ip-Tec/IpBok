@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logAction } from "@/lib/audit";
-import { Role } from "@prisma/client";
+import { Prisma, Role } from "@prisma/client";
 
 export async function PATCH(
   req: NextRequest,
@@ -38,7 +38,7 @@ export async function PATCH(
       }
     }
 
-    const data: any = {};
+    const data: Prisma.UserUpdateInput = {};
     if (name !== undefined) data.name = name;
     if (role !== undefined && session.user.role === "SUPERADMIN")
       data.role = role as Role;

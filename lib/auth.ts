@@ -63,10 +63,11 @@ export const authOptions: NextAuthOptions = {
             name: user.name,
             role: user.role,
           } as CustomUser;
-        } catch (error: any) {
+        } catch (error) {
           if (
-            error.message === "Email not verified" ||
-            error.message === "SocialAccountOnly"
+            error instanceof Error &&
+            (error.message === "Email not verified" ||
+              error.message === "SocialAccountOnly")
           ) {
             throw error;
           }
@@ -129,11 +130,10 @@ export const authOptions: NextAuthOptions = {
             });
           }
           return true;
-        } catch (error: any) {
+        } catch (error) {
           console.error("CRITICAL: Error in Google signIn callback:", {
             error,
-            message: error.message,
-            stack: error.stack,
+            stack: error instanceof Error ? error.stack : undefined,
             user: { email: user.email, name: user.name }
           });
           return false;
@@ -186,10 +186,10 @@ export const authOptions: NextAuthOptions = {
           session.user.businessId = token.businessId as string;
         }
         if (token.businessType) {
-          (session.user as any).businessType = token.businessType;
+          session.user.businessType = token.businessType;
         }
         if (token.impersonatorId) {
-          (session.user as any).impersonatorId = token.impersonatorId;
+          session.user.impersonatorId = token.impersonatorId;
         }
       }
       return session;

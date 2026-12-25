@@ -23,6 +23,7 @@ import {
   Legend,
   ArcElement,
 } from "chart.js";
+import type { RetailDashboardJson } from "@/lib/api-types";
 
 ChartJS.register(
   CategoryScale,
@@ -36,7 +37,7 @@ ChartJS.register(
 
 const RetailDashboardContent = (user: User) => {
   const [isLoading, setIsLoading] = useState(true);
-  const [dashboardData, setDashboardData] = useState<any>(null);
+  const [dashboardData, setDashboardData] = useState<RetailDashboardJson | null>(null);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -66,6 +67,7 @@ const RetailDashboardContent = (user: User) => {
   }
 
   if (!dashboardData) return null;
+  const { kpis, profitCharts } = dashboardData;
 
   return (
     <div className="p-4 md:p-8">
@@ -75,7 +77,7 @@ const RetailDashboardContent = (user: User) => {
             Retail Dashboard
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Welcome back, {user.name}. Here's how your shop is performing.
+            Welcome back, {user.name}. Here&apos;s how your shop is performing.
           </p>
         </div>
       </div>
@@ -87,25 +89,32 @@ const RetailDashboardContent = (user: User) => {
           description="Total revenue generated"
           icon={ShoppingCart}
         />
-        <KpiCard
-          title="Total Profit"
-          value={`₦${dashboardData.kpis.totalProfit.toLocaleString()}`}
-          description="Net earnings after costs"
-          icon={TrendingUp}
-          valueClassName="text-green-600"
-        />
-        <KpiCard
-          title="Inventory Value"
-          value={`₦${dashboardData.kpis.inventoryValue.toLocaleString()}`}
-          description="Total cost of stock on hand"
-          icon={Package}
-        />
-        <KpiCard
-          title="Potential Profit"
-          value={`₦${dashboardData.kpis.potentialProfit.toLocaleString()}`}
-          description="Expected profit from current stock"
-          icon={DollarSign}
-        />
+        {/* The API leaves these out for cashiers */}
+        {kpis.totalProfit !== null && (
+          <KpiCard
+            title="Total Profit"
+            value={`₦${kpis.totalProfit.toLocaleString()}`}
+            description="Net earnings after costs"
+            icon={TrendingUp}
+            valueClassName="text-green-600"
+          />
+        )}
+        {kpis.inventoryValue !== null && (
+          <KpiCard
+            title="Inventory Value"
+            value={`₦${kpis.inventoryValue.toLocaleString()}`}
+            description="Total cost of stock on hand"
+            icon={Package}
+          />
+        )}
+        {kpis.potentialProfit !== null && (
+          <KpiCard
+            title="Potential Profit"
+            value={`₦${kpis.potentialProfit.toLocaleString()}`}
+            description="Expected profit from current stock"
+            icon={DollarSign}
+          />
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -148,12 +157,12 @@ const RetailDashboardContent = (user: User) => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {dashboardData.recentSales.map((sale: any) => (
+                  {dashboardData.recentSales.map((sale) => (
                     <tr key={sale.id} className="hover:bg-muted/50 transition-colors">
                       <td className="px-4 py-3 font-medium">{sale.product}</td>
                       <td className="px-4 py-3 text-center">{sale.qty}</td>
                       <td className="px-4 py-3 text-right font-semibold">₦{sale.total.toLocaleString()}</td>
-                      <td className="px-4 py-3 text-right text-green-600">₦{sale.profit.toLocaleString()}</td>
+                      <td className="px-4 py-3 text-right text-green-600">{sale.profit == null ? "-" : `₦${sale.profit.toLocaleString()}`}</td>
                       <td className="px-4 py-3 text-right text-muted-foreground">{sale.date}</td>
                     </tr>
                   ))}
@@ -164,19 +173,21 @@ const RetailDashboardContent = (user: User) => {
         </div>
 
         <div className="space-y-8">
-          <div className="p-6 bg-card rounded-lg shadow border border-border">
-            <h3 className="text-lg font-semibold mb-6">Profit by Category</h3>
-            <div className="h-64">
-              <Doughnut
-                data={dashboardData.profitCharts}
-                options={{
-                  responsive: true,
-                  maintainAspectRatio: false,
-                  plugins: { legend: { position: "bottom" } },
-                }}
-              />
+          {profitCharts && (
+            <div className="p-6 bg-card rounded-lg shadow border border-border">
+              <h3 className="text-lg font-semibold mb-6">Profit by Category</h3>
+              <div className="h-64">
+                <Doughnut
+                  data={profitCharts}
+                  options={{
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom" } },
+                  }}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="p-6 bg-card rounded-lg shadow border border-border">
             <h3 className="text-lg font-semibold mb-6 flex items-center">
@@ -187,7 +198,7 @@ const RetailDashboardContent = (user: User) => {
               {dashboardData.lowStockProducts.length === 0 ? (
                 <p className="text-sm text-muted-foreground italic text-center py-4">All stock levels are healthy.</p>
               ) : (
-                dashboardData.lowStockProducts.map((p: any, i: number) => (
+                dashboardData.lowStockProducts.map((p, i) => (
                   <div key={i} className="flex items-center justify-between p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-900/50">
                     <div>
                       <p className="text-sm font-medium">{p.name}</p>

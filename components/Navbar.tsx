@@ -6,14 +6,20 @@ import { Button } from "./ui/button";
 import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
 
+// Chrome's install event, which TypeScript does not describe
+type InstallPromptEvent = Event & {
+  prompt: () => void;
+  userChoice: Promise<{ outcome: string }>;
+};
+
 const Navbar = () => {
-  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [isAppInstalled, setIsAppInstalled] = useState(false);
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
-      setInstallPrompt(e);
+      setInstallPrompt(e as InstallPromptEvent);
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);

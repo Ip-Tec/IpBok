@@ -5,9 +5,11 @@ import { ShieldAlert, Clock, User, Info, RefreshCw } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { errorMessage } from "@/lib/error-message";
+import type { AdminLogJson } from "@/lib/api-types";
 
 export default function AdminLogsPage() {
-  const [logs, setLogs] = useState<any[]>([]);
+  const [logs, setLogs] = useState<AdminLogJson[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -22,9 +24,9 @@ export default function AdminLogsPage() {
       }
       const data = await res.json();
       setLogs(data);
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      setError(err.message);
+      setError(errorMessage(err));
     } finally {
       setLoading(false);
     }

@@ -73,13 +73,13 @@ export default async function PricingPage() {
             Choose the Right Plan for Your Business
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-            Whether you're an individual or a growing enterprise, we have a plan
+            Whether you&apos;re an individual or a growing enterprise, we have a plan
             that fits your needs. Start your free trial today.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {plans.map((plan: any) => {
+          {plans.map((plan) => {
             const features = getFeatures(plan.businessType);
             const isMostPopular = plan.businessType === "CORPORATE";
 

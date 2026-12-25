@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+import { errorMessage } from "@/lib/error-message";
 
 interface RequestCashDialogProps {
   open: boolean;
@@ -47,8 +48,8 @@ export function RequestCashDialog({ open, onOpenChange, onSuccess }: RequestCash
             onOpenChange(false);
             setAmount('');
             setDescription('');
-        } catch (error: any) {
-            toast.error(error.message || 'An error occurred.');
+        } catch (error) {
+            toast.error(errorMessage(error, 'An error occurred.'));
         } finally {
             setIsSubmitting(false);
         }
