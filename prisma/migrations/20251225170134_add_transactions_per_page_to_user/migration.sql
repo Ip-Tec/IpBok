@@ -1,2 +1,2 @@
 -- AlterTable
-ALTER TABLE `user` ADD COLUMN `transactionsPerPage` INTEGER NOT NULL DEFAULT 10;
+ALTER TABLE `User` ADD COLUMN `transactionsPerPage` INTEGER NOT NULL DEFAULT 10;
